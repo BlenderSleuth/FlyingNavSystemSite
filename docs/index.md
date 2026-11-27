@@ -6,7 +6,7 @@ A plugin for Unreal Engine to enable complex flying AI behavior
 
 Welcome to the documentation for the Flying Navigation System
 
-[Download Now](https://www.unrealengine.com/marketplace/en-US/product/65b9b3247c5c458dbb6de81c79cdc8f0){ .md-button .md-button--primary }
+[Download Now](https://www.fab.com/listings/343a9376-61f1-43ec-9bd3-6fe8370df064){ .md-button .md-button--primary }
 
 - [**Quick Start**](start.md) — Easy example to hit the ground running
 - [**Usage**](usage.md) — Detailed documentation of parameters

@@ -6,7 +6,10 @@ repo_url: https://github.com/BlenderSleuth/FlyingNavSystemSite
 nav:
   - Home: index.md
   - Quick Start: start.md
+  - Upgrading from 1.x: upgrading.md
   - Usage: usage.md
+  - Level Streaming: level-streaming.md
+  - Octree Visualization: octree-visualization.md
   - Benchmarks: benchmarks.md
   - Troubleshooting: troubleshooting.md
   - Showcase: showcase.md
