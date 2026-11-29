@@ -71,9 +71,8 @@ No source control? First, fix the config and reopen the level. As long as it has
 
 ## Do I need to do anything?
 
-<!-- Rows marked "What changed in 2.0" need links once that page and its headings exist. -->
 
-Find your project in the table. Smaller behaviour changes, such as to raycasts, smoothing and random points, are listed in *What changed in 2.0*.
+Find your project in the table. Smaller behaviour changes, such as to raycasts, smoothing and random points, are listed in [What changed in 2.0](whats-changed.md).
 
 | If your 1.x project... | What to do |
 |---|---|
@@ -82,14 +81,15 @@ Find your project in the table. Smaller behaviour changes, such as to raycasts, 
 | Has `NavigationSystemClassName=/Script/FlyingNavSystem.FlyingNavigationSystem` in an Engine ini | Delete the line ([step 5](#before-you-open-any-level)) |
 | Selects `FlyingNavigationSystem` in a level's World Settings | Nothing, it's switched to `NavigationSystemV1` for you |
 | Has Flying and Recast agents | Check [how pawns pick their navigation](#flying-and-recast-agents-in-one-project) |
-| Logs `RegistrationFailed_AgentNotValid` after changing an agent's settings | Delete the old navigation data: see [changing agent settings](#changing-agent-settings) |
-| Uses AI MoveTo, Behavior Tree MoveTo, EQS or the async Blueprint nodes | Nothing, but read the async pathfinding changes in *What changed in 2.0* |
-| Uses `UFlyingNavigationSystem`, `FindPathAsyncMultiFrame`, `GetSVOData` or `GetSyncPathfindingGraph` in C++ | Update your code: see *What changed in 2.0* |
+| Logs `RegistrationFailed_AgentNotValid` after changing an agent's settings | Set up the replacement navigation data, then rebuild and save: see [changing agent settings](#changing-agent-settings) |
+| Uses the async Blueprint nodes (`Find Path To Location Asynchronously`, `Find Path To Actor Asynchronously`) | Nothing, but read the [async pathfinding changes](whats-changed.md#async-pathfinding) |
+| Uses `UFlyingNavigationSystem`, `FindPathAsyncMultiFrame`, `FAsyncPathQueryHandle`, `GetSVOData` or `GetSyncPathfindingGraph` in C++ | Update your code: see [C++ changes](whats-changed.md#c-changes) |
 | Calls `Is Navigation Data Built` | Replace it with `Has Loaded Navigation Data` (the old node is deprecated) |
 | Enables `Build On Begin Play` | Nothing, it moves to `Force Rebuild On Load` when the level loads. Resave the level, and rename `bBuildOnBeginPlay` to `bForceRebuildOnLoad` in any ini files |
-| Used the drawing options or `Apply Level Transform On Begin Play` on the navigation data | These are removed: see *What changed in 2.0* |
-| Uses world origin rebasing | **Not supported** in 2.0: see *What changed in 2.0* |
-| Needs agents to fly close to floors | Read about the voxel grid in *What changed in 2.0* |
+| Used the drawing options on the navigation data | Some are removed: see [octree drawing](whats-changed.md#octree-drawing) |
+| Used `Apply Level Transform On Begin Play` | It's removed: see [streaming levels at an offset](#streaming-levels-at-an-offset) |
+| Uses world origin rebasing | **Not supported** in 2.0: see [world origin rebasing](whats-changed.md#world-origin-rebasing) |
+| Needs agents to fly close to floors | Read about the [voxel grid](whats-changed.md#voxel-grid-and-clearance-near-surfaces) |
 
 ## Rebuild and resave every level
 
@@ -106,6 +106,14 @@ The editor also shows a notification naming the level. It'll keep popping up eac
 To rebuild a level, use `Build->Build Paths`, then save it. You can also click `Rebuild Navigation Data` on the `FlyingNavigationData` actor, but that needs `Update Navigation Automatically` turned on in Editor Preferences (as usual).
 
 If a level streams in sublevels, load and show all of them before rebuilding, then save the persistent level and all modified sublevels. See [Level Streaming](level-streaming.md) for how navigation streaming works in 2.0.
+
+## Streaming levels at an offset
+
+`Apply Level Transform On Begin Play` is gone. 2.0 saves navigation in world space, so a streaming level that's moved, rotated or scaled can't use navigation saved with it.
+
+If your streaming levels aren't actually moved, the setting wasn't doing anything and 2.0's level streaming covers them. Rebuild with the sublevels loaded and save them, as above.
+
+If you load levels at a transform, for example rooms placed with `Load Level Instance`, there's no direct replacement in 2.0 so stay on 1.x for that project to maintain the existing behaviour or migrate to the new fixed grid streaming setup. 
 
 ## Flying and Recast agents in one project
 

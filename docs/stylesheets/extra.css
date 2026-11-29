@@ -1,0 +1,4 @@
+/* Keep code names in a table's first column whole, instead of breaking them mid-word. */
+.md-typeset td:first-child code {
+  white-space: nowrap;
+}

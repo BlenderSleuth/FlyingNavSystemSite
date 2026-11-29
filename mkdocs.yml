@@ -7,6 +7,7 @@ nav:
   - Home: index.md
   - Quick Start: start.md
   - Upgrading from 1.x: upgrading.md
+  - What changed in 2.0: whats-changed.md
   - Usage: usage.md
   - Level Streaming: level-streaming.md
   - Octree Visualization: octree-visualization.md
@@ -34,6 +35,9 @@ theme:
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
+
+extra_css:
+  - stylesheets/extra.css
 
 markdown_extensions:
   - admonition
