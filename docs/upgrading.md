@@ -119,14 +119,14 @@ If you load levels at a transform, for example rooms placed with `Load Level Ins
 
 Navigation data selection works the same as in 1.x. However, it has always been temperamental, so I thought it worth explaining explicitly. The algorithm changed slightly in Unreal Engine 5.8.
 
-With more than one agent type, Unreal has to work out which navigation data each pawn uses. It does this in `UNavigationSystemV1::GetNavDataForProps`, from the `Nav Agent Props` on the pawn's movement component:
+With more than one agent type, Unreal has to work out which navigation data each pawn uses. It does this in `UNavigationSystemV1::GetNavDataForProps`, from the `Movement Capabilities` on the pawn's movement component:
 
 1. It first looks for an agent the same size as the pawn, within 5 cm on both radius and height.
 2. If there isn't one, it picks the closest fit, preferring radius similarity over height similarity.
 
 Both steps skip an agent whose navigation data class doesn't match the pawn's `Preferred Nav Data`, if it's set. The algorithm doesn't match against anything else on the pawn, so a ground character can end up on Flying navigation just because it's the right size. For example, with a Flying agent of radius 35 and a Recast agent of radius 42, a character with radius 35 will attempt to walk Flying paths.
 
-To stop this, set `Preferred Nav Data` under `Nav Movement->Nav Agent Props` on each pawn's movement component (`Character Movement` for a Character):
+To stop this, set `Preferred Nav Data` under `Nav Movement->Movement Capabilities` on each pawn's movement component (`Character Movement` for a Character):
 
 - Ground pawns: `RecastNavMesh`
 - Flying pawns: `FlyingNavigationData`

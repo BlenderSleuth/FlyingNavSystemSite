@@ -1,157 +1,209 @@
 # Quick Start
 
-<!-- Skeleton from QUICKSTART_PLAN.md. HTML comments don't render: they hold the notes for each section and the
-     planned screenshots (put them in images/quickstart/). The V1 copy is in git history and in V1/start.html. -->
-
 ## Before you start
 
-<!-- Supported engine versions and platforms.
-     Install from Fab: Library > Install to Engine.
-     1.x users: link to the upgrade page (not written yet), because this tutorial assumes a fresh project. -->
+In this tutorial we'll build a flying drone that follows the player around the Third Person template level. It uses Unreal Engine 5.9 and Flying Navigation System 2.0, but the steps are the same on 5.7 and 5.8.
+
+<!-- Check against the Fab/launcher flow for 5.9 before release. -->
+
+Install the plugin to your engine from your Fab library. Fab has 2.0 for Unreal Engine 5.9 and later. For 5.7 and 5.8, see [which version do I get?](index.md#which-version-do-i-get)
+
+If you're upgrading a 1.x project, read [Upgrading from 1.x](upgrading.md) instead. This tutorial starts from a new project.
 
 ## Part 1: Set up the project
 
 ### Step 1: Create a project and enable the plugin
 
-<!-- Third Person template, Blueprint. Edit > Plugins > search "Flying" > enable > restart.
-     📷 01-new-project.png: the project browser with Third Person selected.
-     📷 02-enable-plugin.png: the Plugins window showing version 2.0.0. -->
+Create a new project from the `Third Person` template, with `Blueprint` selected. You don't need a variant.
+
+Open `Edit->Plugins`, search for "Flying", and enable `Flying Navigation System`. Check that it says version 2.0.0, then restart the editor.
+
+![The Plugins window with Flying Navigation System 2.0.0 enabled](images/quickstart/02-enable-plugin.png)
 
 ### Step 2: Add a Flying agent
 
-<!-- Project Settings > Navigation System > Agents > Supported Agents.
-     Agent 0: Recast, for the character. Agent 1: FlyingAgent, with Preferred Nav Data = FlyingNavigationData.
-     📷 03-agents.png: both agents expanded, Preferred Nav Data visible. -->
+Head over to Project Settings, then `Engine->Navigation System`. Under `Agents`, add two entries to `Supported Agents`:
+
+1. `Walker`, for the player character. Set `Nav Data Class` to `RecastNavMesh`, `Agent Radius` to 42 and `Agent Height` to 192, to match the template character's capsule.
+2. `FlyingAgent`, for the drone. Set `Nav Data Class` to `FlyingNavigationData`, `Agent Radius` to 50 and `Agent Height` to 100.
+
+You can also change the `Color` of each agent to tell them apart in the debug drawing.
+
+![Two supported agents: Walker using RecastNavMesh and FlyingAgent using FlyingNavigationData](images/quickstart/03-agents.png)
 
 !!! warning "Default Agent Name"
 
-    <!-- Keep the V1 warning: set Navigation > Default Agent Name to a valid name or None. -->
+    Also make sure to set the `Navigation->Default Agent Name` to a valid name or None. Pathfinding requests will sometimes fail if an invalid name is set.
 
 !!! info "`Nav Data Class` vs `Preferred Nav Data`"
 
-    <!-- Keep the V1 callout if it still holds in 5.8. -->
+    `Nav Data Class` decides which navigation data actor Unreal creates for the agent. Setting it also sets the agent's `Preferred Nav Data` to match. If you only change `Preferred Nav Data`, Unreal still creates a Recast navmesh for that agent.
 
 ### Step 3: Keep the player character on Recast
 
-<!-- Without this, Unreal picks the agent by size and the character can walk Flying paths.
-     Preferred Nav Data = RecastNavMesh on Character Movement > Nav Movement > Nav Agent Props (works on every engine version).
-     📷 04-character-nav-props.png -->
+Unreal picks a navigation agent for each pawn by comparing sizes, so it's good practice to tell each pawn which one it uses. Open `BP_ThirdPersonCharacter`, select the `Character Movement` component, and under `Nav Movement->Movement Capabilities` set `Preferred Nav Data` to `RecastNavMesh`.
 
-!!! info "Unreal Engine 5.8 and later: Can Fly"
+![Preferred Nav Data set to RecastNavMesh on the character's movement component](images/quickstart/04-character-nav-props.png)
 
-    <!-- The alternative: Can Fly on the Flying agent and on flying pawns. Link to the Agents guide once it exists. -->
+Compile and save. See [Flying and Recast agents in one project](upgrading.md#flying-and-recast-agents-in-one-project) for more on how pawns are matched to agent types.
 
 ## Part 2: Build the navigation
 
 ### Step 4: Add a Nav Mesh Bounds Volume
 
-<!-- Place it from the Place Actors panel. FlyingNavigationData-FlyingAgent and RecastNavMesh actors appear.
-     📷 05-bounds-and-actors.png: the Outliner showing both navigation data actors. -->
+Open `Lvl_ThirdPerson` and place a `Nav Mesh Bounds Volume` from the Place Actors panel (it's under `Volumes`).
+
+A `FlyingNavigationData-FlyingAgent` and a `RecastNavMesh-Walker` actor should appear in the Outliner.
+
+![The Outliner showing both navigation data actors next to the bounds volume](images/quickstart/05-bounds-and-actors.png)
 
 !!! warning "If you can't find it"
 
-    <!-- Keep the V1 callout: reload the level; check the Supported Agents masks. -->
+    You might need to save and reopen the level after placing the bounds volume for the navigation data actors to spawn. If the Flying one still doesn't appear, check that `FlyingAgent` is ticked under `World Settings->Navigation System Config->Supported Agents Mask` and under the volume's `Navigation->Supported Agents`.
 
-### Step 5: Size the bounds
+### Step 5: Set up the bounds
 
-<!-- Scale the volume to cover the level, with height for flying.
-     📷 06-bounds-sized.png -->
+Move and scale the volume to cover the level, with plenty of height for flying. For the template level, a location of (0, 0, 700) and a scale of (21, 21, 8) covers everything.
 
-!!! info "The chunk grid"
+![The bounds volume scaled to fit the Third Person level](images/quickstart/06-bounds-sized.png)
 
-    <!-- Replaces the V1 "one cube centred on the bounds" callout. Navigation is built in cubes on a grid fixed to the
-         world origin, sized by World Settings > Navigation Data Chunk Grid Size. Moving or resizing the bounds doesn't
-         shift the voxels. Only geometry inside the bounds counts. Link to level streaming. -->
+!!! info "The chunk grid in V2"
+
+    Flying navigation is built in cubic chunks on a world-space fixed grid. The size of each chunk is `Navigation Data Chunk Grid Size` in World Settings. Moving or resizing the bounds doesn't shift the voxels (as V1 would have), and only geometry inside the bounds blocks voxels. See [Level Streaming](level-streaming.md) for how chunks are saved with levels.
 
 ### Step 6: Build and view the octree
 
-<!-- Build > Build Paths, or Rebuild Navigation Data on the FlyingNavigationData actor. P toggles the drawing.
-     Max Detail Size: smaller means more detail and a slower build; state the default.
-     📷 07-octree-built.png
-     📷 08-max-detail-size.png -->
+Click `Build->Build Paths` in the main toolbar. Press `P` in the level viewport to show navigation, and you should see the blocked voxels drawn around the level geometry:
+
+![The blocked voxels drawn around the level](images/quickstart/07-octree-built.png)
+
+If nothing shows, select the `FlyingNavigationData-FlyingAgent` actor and ensure that `Enable Drawing` is ticked.
+
+`Max Detail Size` on the navigation actor sets the size of the smallest detail captured by the octree. It's 256 by default. Lower it if your drone needs to fly through narrower gaps, but the build gets slower and the octree uses more memory.
+
+![Max Detail Size and Enable Drawing on the FlyingNavigationData actor](images/quickstart/08-max-detail-size.png)
 
 !!! warning "Rebuild after editing the level"
 
-    <!-- Geometry changes don't rebuild Flying navigation automatically, in the editor or at runtime. -->
-
-### Step 7: Stop the player blocking navigation
-
-<!-- Check first whether the Third Person character blocks Flying voxels; drop this step if it doesn't.
-     If it does: turn off Can Ever Affect Navigation, then rebuild. -->
+    Changing the level geometry doesn't rebuild Flying navigation by itself, in the editor or at runtime. You'll need to run `Build Paths` again after you edit the level to update the octree.
 
 ## Part 3: Build a flying AI
 
-### Step 8: Create the assets
+### Step 7: Create the assets
 
-<!-- AIC_Follower (AIController), BB_Follower (Blackboard), BT_Follower (Behavior Tree), BP_FlyingFollower (Pawn).
-     📷 09-assets.png -->
+This is a standard Unreal AI setup, with an AI Controller running a Behavior Tree. Our drone will follow the player wherever they go.
 
-### Step 9: Make the pawn
+Create a folder for the drone (we'll use `FlyingAI`) and add:
 
-<!-- Static meshes with Can Ever Affect Navigation off. Add FloatingPawnMovement.
-     Nav Movement > Nav Agent Props > Preferred Nav Data = FlyingNavigationData.
-     AI Controller Class = AIC_Follower; Auto Possess AI; Use Controller Rotation options.
-     📷 10-pawn-components.png
-     📷 11-pawn-nav-props.png -->
+- An `AIController` Blueprint called `AIC_Follower`.
+- A Blackboard called `BB_Follower` (`Right Click->Artificial Intelligence`).
+- A Behavior Tree called `BT_Follower` (`Right Click->Artificial Intelligence`).
+- A `Pawn` Blueprint called `BP_FlyingFollower`.
 
-!!! info "Why Preferred Nav Data matters here"
+![The four AI assets in the FlyingAI folder](images/quickstart/09-assets.png)
 
-    <!-- A movement component added in Blueprint has no agent size when the controller possesses the pawn, which logs
-         "Looking for NavData using invalid FNavAgentProperties". Preferred Nav Data fixes it. -->
+### Step 8: Make the pawn
 
-### Step 10: Set up the blackboard and controller
+Open `BP_FlyingFollower`. Add a `Sphere Collision` component, set its `Sphere Radius` to 50 and its collision preset to `Pawn`, then drag it onto `DefaultSceneRoot` to make it the root. This keeps the drone out of the floor and walls.
 
-<!-- TargetActor key (Object, base class Actor).
-     Begin Play: Use Blackboard, set TargetActor to the player pawn, Run Behavior Tree.
-     Copy-pasteable Blueprint text, regenerated in 5.8.
-     📷 12-blackboard.png
-     📷 13-controller-graph.png -->
+Add a few static meshes to the blueprint to make the drone look interesting, and untick `Collision->Can Ever Affect Navigation` on each one. Otherwise the drone blocks its own navigation the next time you build.
 
-### Step 11: Build the behavior tree
+Then add a `FloatingPawnMovement` component.
 
-<!-- Set the Blackboard Asset. Sequence > Wait > Move To (TargetActor).
-     📷 14-behavior-tree.png
-     📷 15-move-to-details.png -->
+![The drone's components: a Sphere Collision root with two meshes, and a FloatingPawnMovement](images/quickstart/10-pawn-components.png)
+
+Select `FloatingPawnMovement`, and under `Nav Movement->Movement Capabilities` set `Preferred Nav Data` to `FlyingNavigationData`. This is how the drone gets its paths from Flying navigation instead of Recast.
+
+![Preferred Nav Data set to FlyingNavigationData on the FloatingPawnMovement component](images/quickstart/11-pawn-nav-props.png)
+
+Click `Class Defaults`. Set `Pawn->AI Controller Class` to `AIC_Follower`, and tick `Use Controller Rotation Pitch` and `Use Controller Rotation Yaw` so the drone turns to face along its path. Set `Auto Possess AI` to `Placed in World or Spawned`, so drones you spawn while playing get a controller too.
+
+![AI Controller Class and the Use Controller Rotation options in Class Defaults](images/quickstart/11b-pawn-class-defaults.png)
+
+Last, set `Camera->Base Eye Height` to 0.
+
+![Base Eye Height set to 0 in Class Defaults](images/quickstart/11c-pawn-eye-height.png)
+
+!!! info "Why Base Eye Height?"
+
+    A pawn tells navigation its location with its centre minus `Base Eye Height`, which is 64 by default. For this drone that's below its centre, so when it's near the floor the drone registers as residing in blocked space and the search fails. With 0, the drone's centre is used as you'd expect.
+
+Compile and save.
+
+### Step 9: Set up the blackboard and controller
+
+Open `BB_Follower` and add a new `Object` key called `TargetActor`. Set its `Base Class` to `Actor`.
+
+![The TargetActor key with Base Class set to Actor](images/quickstart/12-blackboard.png)
+
+In the Event Graph of `AIC_Follower` run the behavior tree and set the player as the target on `Event BeginPlay`:
+
+1. Add `Run Behavior Tree` with `BTAsset` set to `BT_Follower`. This also sets up the blackboard from the tree's `Blackboard Asset`.
+2. Add `Set Value as Object`. Connect its `Target` to `Get Blackboard` (with `Self` as the target), its `Object Value` to `Get Player Pawn`, and its `Key Name` set to `TargetActor`.
+
+![The controller's Event Graph: Run Behavior Tree, then Set Value as Object with the player pawn](images/quickstart/13-controller-graph.png)
+
+Compile and save.
+
+### Step 10: Build the behavior tree
+
+Open `BT_Follower` and set its `Blackboard Asset` to `BB_Follower` in the Details panel.
+
+From `Root`, add a `Sequence` with two tasks:
+
+1. `Wait`, with `Wait Time` set to 0.5, so the drone picks a new path twice a second.
+2. `Move To`, with `Blackboard Key` set to `TargetActor` and `Acceptable Radius` set to 200, so it stops short of the player instead of flying into them.
+
+![The behavior tree: Root, Sequence, Wait and Move To](images/quickstart/14-behavior-tree.png)
 
 !!! info "The Move To node"
 
-    <!-- Keep the V1 point: it's the same Move To node walking AI uses. -->
+    That's right, Flying navigation uses the *same* Move To node as walking AI! The pawn's movement component decides which navigation data the node uses, which we set in step 8. The node searches for its path on the game thread, so for large levels look at the async path nodes too.
+
+On the `Move To` node, untick `Allow Partial Path`.
+
+![Move To with Allow Partial Path unticked and Acceptable Radius set to 200](images/quickstart/15-move-to-details.png)
 
 !!! warning "Turn off Allow Partial Path"
 
-    <!-- 2.0 rules: the query's flag overrides the navigation data's setting; a goal inside geometry fails instead of
-         returning a partial path. A goal on the floor is moved to the free voxel above it, so following the player works. -->
+    A partial path will only be found if both the Move To node and the navigation data's query settings allow it. With it disabled, an unreachable target fails quickly instead of searching the whole level. A target standing on the floor (like the player) is still fine, because the goal location is automatically moved to the free voxel above it.
 
-### Step 12: Play
+### Step 11: Play
 
-<!-- Place the pawn and press Play.
-     📷 16-playing.png (or a GIF): the drone chasing the character, with a debug path. -->
+Drag `BP_FlyingFollower` into the level, a few metres above the floor, and press Play. Run around, and the drone should follow you over and around the level geometry.
+
+![The drone following the player over the middle of the level, with its path drawn in red](images/quickstart/16-playing.png)
 
 !!! info "Debug path drawing"
 
-    <!-- Draw Debug Paths on the navigation data (editor only). -->
+    To see the paths the drone finds, tick `Draw Debug Paths` on the `FlyingNavigationData-FlyingAgent` actor. This only works in the editor.
 
 !!! success "Congratulations!"
 
-    <!-- Your flying AI is following you. -->
+    You've made your first flying AI!
 
 ## Part 4: Going further
 
-### Step 13: Smooth the path
+### Step 12: Smooth the path
 
-<!-- FlyingNavigationData > Default Query Settings > Smooth Path, then Smooth Path Sample Length.
-     Where the curve would hit geometry, that stretch stays straight.
-     📷 17-smooth-before-after.png -->
+The path is made of straight lines between voxels. To turn it into a curve, select the `FlyingNavigationData-FlyingAgent` actor and tick `Smooth Path` under `Default Query Settings`. `Smooth Path Sample Length` sets the distance between the points on the curve.
 
-### Step 14: Try the pathfinding algorithms
+![The same path with Smooth Path off and on](images/quickstart/17-smooth-before-after.png)
 
-<!-- A*, Theta*, Lazy Theta* (default): one line each, then link to Benchmarks.
-     Optional: per-pawn settings with the Flying Object Interface (GetPathfindingQuerySettings). -->
+The curve still passes through every point of the original path. Where a section of curve would go into blocked space, that stretch stays straight.
+
+### Step 13: Try the pathfinding algorithms
+
+`Pathfinding Algorithm`, also under `Default Query Settings`, has three options:
+
+- **A\***: the fastest, but paths are jagged because it follows voxel to voxel.
+- **Theta\***: the slowest, and finds the shortest paths.
+- **Lazy Theta\***: faster than Theta\*, with paths that are nearly as short. This is the default.
+
+These settings apply to every query on the navigation data. To give a pawn its own settings, implement the [Flying Object Interface](usage.md#interface) on its AI Controller and return them from `Get Pathfinding Query Settings`.
 
 ## Where to next?
 
-<!-- Agents guide, async pathfinding (Blueprint path nodes without a behavior tree), level streaming and World Partition,
-     navigation data settings, troubleshooting. Only Usage and Troubleshooting exist so far. -->
-
-- [Usage](usage.md)
-- [Troubleshooting](troubleshooting.md)
+- [Usage](usage.md) covers every setting on the navigation data, and the Blueprint path nodes for finding paths without a behavior tree.
+- [Level Streaming](level-streaming.md) explains how Flying navigation works with streaming levels and World Partition.
+- If something isn't working, try [Troubleshooting](troubleshooting.md).
