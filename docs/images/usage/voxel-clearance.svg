@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 300" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14">
+  <title>A floor on a voxel boundary blocks the voxels above and below it</title>
+  <!-- Voxels: 4 rows of 60px, 6 columns, x 40..400, y 40..280. Floor at y = 160 (a voxel boundary). -->
+  <g stroke="#888" stroke-width="1">
+    <!-- free rows -->
+    <rect x="40" y="40" width="360" height="60" fill="#3cb44b" fill-opacity="0.25"/>
+    <!-- blocked rows either side of the floor -->
+    <rect x="40" y="100" width="360" height="60" fill="#e6194b" fill-opacity="0.35"/>
+    <rect x="40" y="160" width="360" height="60" fill="#e6194b" fill-opacity="0.35"/>
+    <!-- solid below -->
+    <rect x="40" y="220" width="360" height="60" fill="#e6194b" fill-opacity="0.35"/>
+    <!-- grid lines -->
+    <path d="M100 40V280M160 40V280M220 40V280M280 40V280M340 40V280M40 100H400M40 220H400" fill="none"/>
+  </g>
+  <!-- floor geometry -->
+  <rect x="40" y="160" width="360" height="120" fill="#777" fill-opacity="0.55"/>
+  <line x1="40" y1="160" x2="400" y2="160" stroke="#555" stroke-width="3"/>
+  <!-- goal on the floor, moved up to the free voxel -->
+  <circle cx="250" cy="160" r="6" fill="#222" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="250" cy="70" r="6" fill="#222" stroke="#fff" stroke-width="1.5"/>
+  <path d="M250 150V84" stroke="#222" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#222"/>
+    </marker>
+  </defs>
+  <!-- labels -->
+  <g fill="#AAA">
+    <text x="412" y="75">Free voxels</text>
+    <text x="412" y="135">Blocked: touches the floor</text>
+    <text x="412" y="165">Floor, on a voxel boundary</text>
+    <text x="412" y="195">Blocked: inside the floor</text>
+  </g>
+</svg>
