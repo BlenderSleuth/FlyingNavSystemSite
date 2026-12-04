@@ -73,11 +73,13 @@ Move and scale the volume to cover the level, with plenty of height for flying. 
 
 ### Step 6: Build and view the octree
 
-Click `Build->Build Paths` in the main toolbar. Press `P` in the level viewport to show navigation, and you should see the blocked voxels drawn around the level geometry:
+Click `Build->Build Paths` in the main toolbar. Then select the `FlyingNavigationData-FlyingAgent` actor, tick `Enable Drawing`, and press `P` in the level viewport to show navigation. You should see the blocked voxels drawn around the level geometry:
 
 ![The blocked voxels drawn around the level](images/quickstart/07-octree-built.png)
 
-If nothing shows, select the `FlyingNavigationData-FlyingAgent` actor and ensure that `Enable Drawing` is ticked.
+!!! info "Why is Enable Drawing off?"
+
+    Unreal only draws the navigation for the `Default Agent Name` when there's more than one agent, which is `Walker` here. `Enable Drawing` isn't saved with the level, so you'll need to tick it again each time you open the level. You can also press `Alt+N` in the viewport to cycle which navigation is drawn.
 
 `Max Detail Size` on the navigation actor sets the size of the smallest detail captured by the octree. It's 256 by default. Lower it if your drone needs to fly through narrower gaps, but the build gets slower and the octree uses more memory.
 
@@ -119,14 +121,6 @@ Select `FloatingPawnMovement`, and under `Nav Movement->Movement Capabilities` s
 Click `Class Defaults`. Set `Pawn->AI Controller Class` to `AIC_Follower`, and tick `Use Controller Rotation Pitch` and `Use Controller Rotation Yaw` so the drone turns to face along its path. Set `Auto Possess AI` to `Placed in World or Spawned`, so drones you spawn while playing get a controller too.
 
 ![AI Controller Class and the Use Controller Rotation options in Class Defaults](images/quickstart/11b-pawn-class-defaults.png)
-
-Last, set `Camera->Base Eye Height` to 0.
-
-![Base Eye Height set to 0 in Class Defaults](images/quickstart/11c-pawn-eye-height.png)
-
-!!! info "Why Base Eye Height?"
-
-    A pawn tells navigation its location with its centre minus `Base Eye Height`, which is 64 by default. For this drone that's below its centre, so when it's near the floor the drone registers as residing in blocked space and the search fails. With 0, the drone's centre is used as you'd expect.
 
 Compile and save.
 
