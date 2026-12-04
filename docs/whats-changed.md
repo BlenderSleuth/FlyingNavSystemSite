@@ -11,9 +11,6 @@ This page covers what's been updated in 2.0, starting with what's new. If you're
 - **Octree drawing in packaged builds.** It's opt-in, and `Set Drawing Enabled` or the `FlyingNav.Draw` console command turns it on and off at runtime. See [Octree Visualization](octree-visualization.md).
 - **Grid snapping** for Nav Mesh Bounds Volumes, so neighbouring streaming levels don't claim the same chunk.
 
-<!-- Sections still to write, from the approved outline (2026-11-29). Facts: MIGRATION_2_0.md in the plugin repo's git
-     history (AI-written; facts only) and the 2.0 source. Anchors the Upgrading table links to are noted per section. -->
-
 ## Async pathfinding
 
 <!-- "Aborted requests never call back" moves to C++ changes: AbortAsyncFindPathRequest isn't Blueprint-callable. -->
@@ -118,7 +115,7 @@ If this happens the whole rebuild is discarded and the previous navigation is ke
 
 The other drawing options work as before, and the `Navigation` show flag (the P key) shows and hides the visualisation in the editor.
 
-Drawing now also works in packaged builds. It's compiled out by default, so you have to opt in, then turn on `Enable Drawing` and `Allow Drawing In Game World` on the navigation data. At runtime, `Set Drawing Enabled` or the `FlyingNav.Draw 0|1` console command turns it on and off. Packaged builds ignore the `Navigation` show flag. See [Octree Visualization](octree-visualization.md) for the setup.
+Drawing now also works in packaged builds. It's compiled out by default, so you have to opt in, then turn on `Allow Drawing In Game World` on the navigation data. At runtime, `Set Drawing Enabled` or the `FlyingNav.Draw 0|1` console command turns it on and off. Packaged builds ignore the `Navigation` show flag. See [Octree Visualization](octree-visualization.md) for the setup.
 
 Drawing has a cost with streamed navigation. This is because each chunk that streams in or out redraws all loaded chunks, and every chunk is drawn whether it's on screen or not. The cost is negligible on small maps, but may cause rendering hitches on very large ones. The 2.0 renderer can still draw the octree voxel visualisation for much larger maps than the 1.x version.
 
@@ -136,7 +133,9 @@ See [Level Streaming](level-streaming.md) for how streamed navigation works.
 
 ### Blueprint nodes moved
 
-The Flying Navigation nodes keep their names and pins, but they've moved in the node menu if you're looking for them. Most were under `AI|Navigation`, and now they're all under `Flying Navigation` for consistency: `Flying Navigation|Pathfinding` (the async path nodes, path following and smoothing), `Flying Navigation|Spline`, `Flying Navigation|Generation` and `Flying Navigation|Debug`.
+The Flying Navigation nodes keep their names and pins, but they've moved in the node menu if you're looking for them. Most were under `AI|Navigation`, and now they're under `Flying Navigation` for consistency: `Flying Navigation|Pathfinding` (the async path nodes, path following and smoothing), `Flying Navigation|Spline`, `Flying Navigation|Generation` (`Rebuild All Flying Navigation`) and `Flying Navigation|Debug`.
+
+The nodes you call on a `FlyingNavigationData` actor haven't moved. They're under `Generation`, `Raycast` and `Display`, and `Rebuild Flying Navigation` is under `Utilities|Flow Control`. See [Blueprint Nodes](blueprint-nodes.md) for where each one is.
 
 ### World origin rebasing
 

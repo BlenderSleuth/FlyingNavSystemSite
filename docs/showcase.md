@@ -1,39 +1,33 @@
 # Showcase
 
-<span id="video-demo"></span>
-
-<span id=""></span>
-
-## Video Demo
-
-<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen="" frameborder="0" height="315" src="https://www.youtube.com/embed/4Px1ZaAh1pQ" width="560"></iframe>
-
 <span id="screenshots"></span>
-
-<span id="theme-start"></span>
 
 ## Screenshots
 
-![A star](images/showcase1.png)
-
 #### A\* Pathfinding
-
-![Theta star](images/showcase2.png)
+![A* pathfinding](images/showcase1.png)
 
 #### Theta\* Pathfinding
-
-![Lazy theta star](images/showcase3.png)
+![Theta* pathfinding](images/showcase2.png)
 
 #### Lazy Theta\* Pathfinding
+![Lazy Theta* pathfinding](images/showcase3.png)
 
-![3D pathfinding](images/showcase4.png)
+#### Full 3D Pathfinding
+![Full 3D pathfinding](images/showcase4.png)
 
-![Large scenes](images/showcase5.png)
 
-![Easy to set up](images/showcase6.png)
+#### Supports Large Scenes
+![The octree of a large scene](images/showcase5.png)
 
-![A star](images/showcase7.png)
+#### Easy to Set Up
+![A flying pawn following a path](images/showcase6.png)
 
-![Theta star](images/showcase8.png)
+#### Octree Visualisation
+![The octree drawn in pink in a domed hall](images/showcase7.png)
 
-![Lazy theta star](images/showcase9.png)
+#### Octree Wireframe
+![The octree drawn as a blue wireframe in a long hall](images/showcase8.png)
+
+#### Following a Path
+![A drone following its path through a domed hall](images/showcase9.png)

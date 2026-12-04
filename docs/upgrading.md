@@ -25,10 +25,6 @@ Fab picks the version from your engine: 5.7 and 5.8 get 1.x, and 5.9 onwards get
 
     Upgrading a project to 5.9 also means upgrading to 2.0, unless you compile 1.x for 5.9 yourself in a C++ project.
 
-<!-- Sections still to write, from the approved outline. Sections 8 to 12 of the outline (async pathfinding, pathfinding
-     results, query changes, generation changes, removed and moved) go on a separate "What changed in 2.0" page.
-     The facts for these are in the plugin repo's git history: Docs/MIGRATION_2_0.md (AI-written; facts only). -->
-
 ## Before you open any level
 
 <!-- The editor's "Open the migration steps" link lands here, so keep this heading's text. -->

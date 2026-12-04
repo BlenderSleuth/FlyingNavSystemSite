@@ -1,112 +1,119 @@
-# Grid-aligned level chunk streaming
+# Level Streaming
 
-The level build/storage and attach/detach integration is implemented. Payload and callback lifecycle behavior is
-covered by automation, and an editor build, save and reload, and streaming in PIE and in a packaged Development build
-were validated in a project map.
+Flying navigation is built in [chunks](usage.md#chunk), so it can load and unload with the level it belongs to, like a Recast navmesh does. There are two ways to stream it: with streaming levels, which load into a persistent level, or with [World Partition](#world-partition).
 
-Use one persistent FlyingNavigationData actor with static runtime generation. Build navigation with the desired
-streaming levels loaded and visible. Put navigation bounds in the levels that should own the corresponding chunks, and
-save those levels after building.
+If your project doesn't use either, all the navigation is always loaded and you don't need anything on this page.
 
-Chunks are cubes of World Settings' **Navigation Data Chunk Grid Size** (at least 1000 cm), with cell (0,0,0) centered
-on the world origin; every Flying navigation data actor in the map uses this size. Chunks intersecting a streaming
-level's navigation bounds are stored in that level's NavDataChunks array. A whole chunk has exactly one owner:
-overlapping bounds from different streaming levels must not claim the same cell. Unclaimed chunks remain persistent. A rebuild replaces saved chunks in every loaded level, visible or hidden; unload a
-level to retain its existing bake. A hidden level's navigation bounds are unregistered, so a rebuild leaves its cells
-out and clears its saved chunks, as Recast does. The Rebuild Navigation Data button therefore asks first when streaming
-levels are hidden, as Build Paths does; Yes All shows them and continues.
+## How chunks are stored {#chunks}
 
-Stored payloads use world coordinates directly for static zoning. Streaming levels must have an identity transform;
-rotation, scale, translations, and world-origin rebasing are unsupported. On streaming load, stored chunks attach
-directly into the navigation registry without transient copies. Two loaded levels cannot occupy the same navigation cell.
+Chunks are cubes on a [grid](usage.md#chunk-grid) fixed to the world, with the chunk at cell (0, 0, 0) centred on the world origin. Without World Partition, each chunk is `Navigation Data Chunk Grid Size` across, which is set in World Settings and shared by every Flying navigation data in the level. It's 102,400 cm by default, and at least 1000 cm. With World Partition, chunks are the cells of its grid instead.
 
-The persistent actor's inline archive naturally excludes resident level-owned chunks based on outer level ownership,
-so unloading the level actually removes its navigation without requiring auxiliary tracking arrays. World Partition
-retains its existing external chunk-actor build and storage path.
+When you build, each chunk is saved in the level that owns it:
 
-Build and save the persistent map and all modified sublevels together when migrating existing inline-only navigation.
-Navigation is baked from the geometry visible during the build; levels whose geometry affects the same chunk must be
-streamed together or use separate cells.
+- A chunk that a streaming level's Nav Mesh Bounds Volumes touch is saved in that streaming level, and loads and unloads with it.
+- A chunk that no streaming level's bounds touch is saved in the persistent level, so it's always loaded.
+- A chunk can only have one owner, so bounds in two streaming levels can't touch the same chunk. [Grid snapping](#grid-snapping-utility) lines up bounds with the chunks.
 
-After changing the navigation cell size or source geometry, rebuild the affected levels before streaming them together.
-Newly stored level chunks replace earlier data for the same navigation actor name; chunks for other navigation actors
-are retained.
+![A grid of chunks seen from above, with the chunks touched by streaming level A's bounds saved in A, those touched by streaming level B's bounds saved in B, the rest saved in the persistent level, and one chunk touched by both, which isn't allowed](images/level-streaming/chunk-ownership.svg)
 
-Save every modified sublevel after building. A sublevel left unsaved keeps its old chunks on disk: if the cell size
-or grid changed they are rejected with a warning when the level streams in, but if only other build settings changed,
-such as the agent radius, they attach without one.
+## Streaming levels {#streaming-levels}
 
-## World Partition
+### Setting it up
 
-With `bWorldPartitioned` set on the FlyingNavigationData actor, chunks are the cells of the World Partition runtime
-hash's default grid. That grid must be a fixed 3D grid, such as a 3D LHGrid in a Runtime Hash Set, which is the tested
-setup. 2D grids and the Runtime Spatial Hash, which stream in XY columns, are not supported: the builder stops with an error.
+1. Keep one `FlyingNavigationData` actor for each Flying agent in the persistent level, with `Runtime Generation` set to `Static`.
+2. Put Nav Mesh Bounds Volumes in the streaming levels that should own each area, and [snap them to the grid](#grid-snapping-utility).
+3. Load and show every streaming level, then click `Build->Build Paths`.
+4. Save the persistent level and every streaming level that changed.
 
-Default the flag on for every Flying navigation data actor in the project's `Config/DefaultEngine.ini`, as is usual
-for Recast's `bIsWorldPartitioned` (**IsWorldPartitionedNavMesh**):
+The same steps move an existing project's navigation into streaming levels: build with all of them loaded, then save them all together.
+
+### Rebuilding {#rebuilding}
+
+Rebuilding replaces the saved chunks in every loaded level, whether it's shown or hidden. A few things follow from that:
+
+- **Hidden levels lose their navigation.** A hidden level's bounds don't count, so its chunks are left out of the build and its saved navigation is cleared, as with Recast. `Build Paths` and `Rebuild Navigation Data` ask first when any levels are hidden, and `Yes All` shows them and carries on.
+- **To keep a level's navigation as it is, unload it instead of hiding it** before you rebuild.
+- **Navigation is built from the geometry that's loaded.** If geometry from one level affects a chunk that another level owns, load both levels when you build, or keep them in separate chunks.
+- **Each Flying agent's chunks are kept separately**, so rebuilding one navigation data leaves the other agents' chunks alone.
+
+### Changing the grid or the geometry
+
+After changing `Navigation Data Chunk Grid Size` or the level geometry, rebuild with the affected levels loaded before you stream them together.
+
+Make sure you save every level that changed. A streaming level you don't save keeps its old chunks. If the chunk size changed, they're ignored when the level streams in, with a warning that starts `Ignoring Flying navigation chunk`. But if only another setting changed, like the agent radius, the old chunks load without any warning.
+
+### Limits
+
+- **Streaming levels need an identity transform.** Navigation is stored in world space, so a level can't be moved, rotated or scaled when it loads. See [Streaming levels at an offset](upgrading.md#streaming-levels-at-an-offset).
+- **`Runtime Generation` can't be `Dynamic`.** Dynamic navigation is built while the game runs, so none of it is saved in streaming levels.
+- **World origin rebasing isn't supported.**
+
+See [Limitations](limitations.md#streaming) for the rest.
+
+## World Partition {#world-partition}
+
+!!! warning "Experimental"
+
+    World Partition streaming is experimental in 2.0, and how its chunks are sized and built may change in later 2.x versions.
+
+### Setting it up
+
+Turn on `World Partitioned` in the `Streaming` category of the `FlyingNavigationData` actor. It can only be turned on in a World Partition map.
+
+The World Partition runtime hash's default grid needs to be a fixed 3D grid, such as a 3D LHGrid in a Runtime Hash Set. Each cell of that grid is a chunk, so the grid's cell size is the chunk size. 2D grids and the Runtime Spatial Hash stream in columns, so they aren't supported: the build stops with an error.
+
+To turn on `World Partitioned` for every Flying navigation data in your project, like Recast's `Is World Partitioned Navmesh`, add this to `DefaultEngine.ini`. Maps without World Partition ignore it:
 
 ```ini
 [/Script/FlyingNavSystem.FlyingNavigationData]
 bWorldPartitioned=True
 ```
 
-Otherwise each Flying navigation data actor the editor creates, for example when you add a Flying agent, starts with it
-off. The flag only applies in partitioned worlds: elsewhere it is cleared when the actor spawns or loads and can only be
-edited in partitioned worlds, so non-partitioned maps in the same project keep their navigation.
+With `World Partitioned` off in a World Partition map, the navigation is built in the editor, saved in the actor and always loaded, like a Recast navmesh without World Partition.
 
-With the flag off in a partitioned world, the actor's navigation is resident, like a non-partitioned Recast navmesh:
-built in the editor, saved in the actor and always loaded. The editor loads the navigable world before building it.
+### Building
 
-Build with the World Partition builder commandlet:
+Build with `Build->Build Flying Navigation` in the editor, or with the World Partition builder commandlet:
 
 ```text
 -run=WorldPartitionBuilderCommandlet -Builder=FlyingWorldPartitionNavigationDataBuilder
 ```
 
-Always run it after Unreal's World Partition navigation builder (`-Builder=WorldPartitionNavigationDataBuilder`),
-including after a Recast clean. That builder deletes every navigation chunk actor, Flying ones included, and reports
-success. This is a known limitation of 2.0: Flying chunk actors derive from Unreal's navigation chunk actor, which
-Unreal's builder treats as its own. Running the Flying builder afterwards restores them and leaves Recast's chunk actors
-untouched.
+**Always build Flying navigation after Unreal's own World Partition navigation builder**, including after cleaning Recast's navigation. Unreal's builder deletes every navigation chunk actor, Flying ones included, and still reports success. Building Flying navigation afterwards puts them back and leaves Recast's alone.
 
-When a map with built Flying navigation but no Flying chunk actors opens in the editor, a notification and an Output
-Log warning say so. Nothing else does: the warning is editor-only, the navigation data still reports itself as built,
-and a cooked build of the map has no Flying navigation.
+A few other things to know:
 
-### Dedicated servers
+- **`-CleanPackages`** with the Flying builder deletes every Flying chunk actor, and leaves Recast's alone.
+- **Data layers:** a runtime data layer that's loaded in the editor is always included in the build. One that isn't loaded is only included if it's listed in `Base Navmesh Data Layers`, as with Unreal's own builder.
+- **Each chunk actor holds every Flying agent's navigation** for its cell.
 
-By default a dedicated server keeps every World Partition cell loaded (`wp.Runtime.EnableServerStreaming=0`), so all
-Flying navigation chunks are resident and server-side AI can path anywhere the navigation was built, at the cost of
-server memory for all of it.
+### Missing chunk actors
 
-With server streaming enabled (`wp.Runtime.EnableServerStreaming=1`, plus `wp.Runtime.EnableServerStreamingOut=1` to
-unload cells), the server loads only the cells near its streaming sources, such as players. Flying navigation then
-behaves as in a standalone game: chunks outside those cells are unloaded space, and paths towards them are partial.
-Server-side AI away from players needs a streaming source of its own, such as a World Partition Streaming Source
-component.
+When you open a World Partition map whose Flying navigation has been built but has no chunk actors, the editor shows a notification and logs a warning:
 
-Clients have no navigation unless the project enables **Allow Client Side Navigation**. Without it, Flying queries on a
-client fail and log `NavSys == nullptr`.
+```text
+(navigation data) was built, but (map) has no Flying navigation chunk actors. Unreal's World Partition navigation builder deletes them; run -Builder=FlyingWorldPartitionNavigationDataBuilder after it.
+```
 
-## Grid Snapping Utility
+Nothing else warns you. The navigation data still says it's built, and a cooked build of the map has no Flying navigation. Build Flying navigation again to fix it.
 
-To prevent border-straddling errors where neighboring streaming levels inadvertently claim the same discrete navigation
-cell, `NavMeshBoundsVolume` actors can be snapped directly to the navigation chunk grid.
+### Dedicated servers {#dedicated-servers}
 
-By default the utilities use the world's chunk grid, which needs no built navigation: the World Partition runtime hash's
-grid when the map streams World Partition chunks, otherwise cubes of World Settings' Navigation Data Chunk Grid Size
-centered on the world origin. Passing a chunk side length instead previews the non-World Partition grid of that size.
+A dedicated server only loads the World Partition cells near its streaming sources if server streaming is on. See [Dedicated servers](multiplayer.md#dedicated-servers) on the Multiplayer page.
 
-- **Editor Console Commands**:
-  - `FlyingNav.SnapSelectedVolumes`: Snaps all currently selected `NavMeshBoundsVolume` actors in the viewport/outliner
-    to the active chunk grid, rebuilding brush geometry and setting unrotated/unscaled transforms with undo/redo support.
-  - `FlyingNav.SnapAllVolumes`: Snaps all `NavMeshBoundsVolume` actors in the active world.
-- **Editor Blueprint Utility**:
-  - `UFlyingNavGridSnappingUtility` provides Blueprint and Python callable functions: `SnapVolumeToGrid`,
-    `SnapSelectedVolumes`, `SnapVolumesInLevel` and `SnapAllVolumesInWorld` for volumes, and `SnapBoxToGrid`,
-    `IsBoxSnappedToGrid`, `GetOverlappingCellCoordinates` and `DoBoxesShareCells` for boxes, for example to check that
-    two streaming levels' bounds share no cell.
-- **Snapping Modes**:
-  - `ExpandToEnclose` (default): Expands bounds outward so that every cell touched by the volume is enclosed.
-  - `RoundToNearest`: Rounds bounds extents to the nearest cell boundary planes.
-  - `ShrinkToInside`: Shrinks bounds to strictly include internal cells (or at least one cell).
+## Paths into unloaded space {#unloaded-space}
+
+Paths can only go through chunks that are loaded. Where a path's goal is in [unloaded space](usage.md#loaded):
+
+- **With partial paths allowed**, the path goes as far as it can through the loaded chunks. A path that's being followed is found again when more chunks load.
+- **Without partial paths**, the path fails.
+- **`Move To` checks its goal against the navigation before searching**, which fails in unloaded space. To move towards unloaded space, turn off `Project Goal Location` on the behavior tree `Move To` task, or `Project Goal on Navigation` on `Move To Location or Actor`. `AI Move To` always checks, so it can't be used for this.
+- **Raycasts hit where they reach unloaded space.**
+
+To wait for navigation to load, use [Has Loaded Navigation Data](blueprint-nodes.md#data-built) or [Get Loaded Navigation Chunk Count](blueprint-nodes.md#chunk-count).
+
+## Grid snapping {#grid-snapping-utility}
+
+To keep bounds in neighbouring streaming levels from touching the same chunk, snap them to the chunk grid. Select the Nav Mesh Bounds Volumes and run `FlyingNav.SnapSelectedVolumes` in the console, or `FlyingNav.SnapAllVolumes` for every volume in the level. Both can be undone.
+
+Snapping uses the level's own chunk grid (the World Partition grid when it streams with World Partition), and works before anything is built. For the snap modes and the Editor Utility Blueprint nodes, see [Grid snapping](blueprint-nodes.md#grid-snapping).

@@ -82,7 +82,7 @@ The heuristic is not very useful for most of the path journey, but in real scene
 Complicated mazes such as this don't have as much of a benefit from increasing the heuristic from 1.0.
 As you can see, increasing the number of layers drastically increases the pathfinding and generation time.
 You can get away with this by using asynchronous pathfinding, but this is not supported with behaviour trees at the moment.
-Check out the [Usage](usage.md#pathfind-location) page for more information.
+Check out the [Usage](blueprint-nodes.md#pathfind-location) page for more information.
 However, asynchronous processing is still using resources, so a larger max detail size is a better solution.
 
 <span id="table1"></span>

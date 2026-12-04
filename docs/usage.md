@@ -262,7 +262,9 @@ It's best to try these settings with a large `Max Detail Size`, so the viewport 
 
 #### Enable Drawing {#enable-drawing}
 
-Whether this navigation data draws itself when navigation is shown (press `P` in the viewport, or `Show->Navigation`). On by default.
+Whether this navigation data draws itself when navigation is shown (press `P` in the viewport, or `Show->Navigation`).
+
+With more than one agent, Unreal turns this on only for the navigation data of the `Default Agent Name`, and off for the rest. It isn't saved with the level, so that happens again every time the level opens. Tick it again after opening the level, or press `Alt+N` in the viewport to cycle which navigation data is drawn.
 
 #### Draw Octree Nodes {#draw-nodes}
 
@@ -294,9 +296,7 @@ Draw paths when they're found, for example when Move To runs. Editor only.
 
 #### Allow Drawing In Game World {#game-drawing}
 
-Allow the octree to be drawn in PIE or a game. Packaged builds also need `WITH_FLYING_OCTREE_RENDERING=1`. To see it, type `show Navigation` in the console.
-
-Drawing can also be turned on and off while the game runs with the `Set Drawing Enabled` node or the `FlyingNav.Draw` console command. See [Octree Visualization](octree-visualization.md).
+Allow the octree to be drawn in PIE or a game. Drawing still starts off when you play, so turn it on with the `Set Drawing Enabled` node or the `FlyingNav.Draw 1` console command. In PIE you also need `show Navigation` in the console. Packaged builds will ignore that command, but need the plugin built with `WITH_FLYING_OCTREE_RENDERING=1`. See [Octree Visualization](octree-visualization.md#in-pie-and-in-game).
 
 !!! info "Removed in 2.0"
 
@@ -309,7 +309,7 @@ These are Unreal's own settings on the same actor, under `Runtime`, and they dec
 - **Runtime Generation**: `Static` (the default) uses the navigation built in the editor. `Dynamic` lets it be rebuilt while the game runs, but only when something asks for the rebuild. `Dynamic Modifiers Only` is the same as `Static` for Flying navigation, which doesn't use modifiers. Level streaming needs `Static`, unless `World Partitioned` is enabled.
 - **Force Rebuild On Load**: with `Dynamic`, builds the navigation when the level loads. This replaces `Build On Begin Play` from 1.x.
 
-See [Runtime generation](whats-changed.md#runtime-generation) for rebuilding while the game runs.
+See [Runtime Generation](runtime-generation.md) for rebuilding while the game runs.
 
 ## Per-agent query settings {#interface}
 

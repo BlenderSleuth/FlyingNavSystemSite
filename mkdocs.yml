@@ -9,10 +9,15 @@ nav:
   - Upgrading from 1.x: upgrading.md
   - What changed in 2.0: whats-changed.md
   - Usage: usage.md
+  - Blueprint Nodes: blueprint-nodes.md
+  - C++ API: cpp-api.md
+  - Async Pathfinding: async-pathfinding.md
   - Level Streaming: level-streaming.md
+  - Runtime Generation: runtime-generation.md
+  - Multiplayer: multiplayer.md
   - Octree Visualization: octree-visualization.md
   - Troubleshooting: troubleshooting.md
-  - Showcase: showcase.md
+  - Limitations: limitations.md
   - License & Credits: license.md
 
 theme:
