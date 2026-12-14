@@ -6,13 +6,16 @@ A plugin for Unreal Engine to enable complex flying AI behavior.
 
     This is the documentation for 2.0. Using 1.x? See the [1.x documentation](https://blendersleuth.github.io/FlyingNavSystemSite/v1/). Upgrading a project? See [Upgrading from 1.x](upgrading.md).
 
-[Download Now](https://www.fab.com/listings/343a9376-61f1-43ec-9bd3-6fe8370df064){ .md-button .md-button--primary target="_blank"}
+[Download Now](https://www.fab.com/listings/343a9376-61f1-43ec-9bd3-6fe8370df064){ .md-button .md-button--primary
+target="_blank"}
 
 ## What it does
 
-The Flying Navigation System adds 3D pathfinding for flying AI. It builds a sparse voxel octree of your level in the editor, the same way you'd build a navmesh. The octree can then be queried to find paths through the level in full 3D.
+The Flying Navigation System adds 3D pathfinding for flying AI. It builds a sparse voxel octree of your level in the
+editor, the same way you'd build a navmesh. The octree can then be queried to find paths through the level in full 3D.
 
-It works with Unreal's navigation system, so the AI tools you already use work for flying agents too. The `AI Move To` node, behavior trees and the find path nodes are all supported, and pathfinding can be accessed from Blueprint or C++.
+It works with Unreal's navigation system, so the AI tools you already use work for flying agents too. The `AI Move To`
+node, behavior trees and the find path nodes are all supported, and pathfinding can be accessed from Blueprint or C++.
 
 ![A flying drone following the player over the Third Person template level, with its path drawn in red](images/quickstart/16-playing.png)
 
@@ -28,15 +31,19 @@ See [What changed in 2.0](whats-changed.md) for everything else.
 
 ## Which version do I get? {#which-version-do-i-get}
 
-Fab gives you the version that matches your engine. If you need the other version, here's where to find it:
+Fab distributes the pre-built plugin version that corresponds to your engine version:
 
-| Engine version | On Fab | The other version |
-|---|---|---|
-| 5.7 | 1.x | Verified buyers can get prebuilt 2.0 on [Discord](https://discord.gg/hcJVQKCzNQ). |
-| 5.8 | 1.x | Verified buyers can get prebuilt 2.0 on [Discord](https://discord.gg/hcJVQKCzNQ). |
-| 5.9 and later | 2.0 | 1.x isn't prebuilt for 5.9, but its source with 5.9 support is in the 5.7 and 5.8 files on Fab. |
+| Engine version | On Fab |
+|----------------|--------|
+| 5.7            | 1.x    | 
+| 5.8            | 1.x    | 
+| 5.9 and later  | 2.0    | 
 
-Both versions compile from source on 5.7, 5.8 and 5.9, in a C++ project. They support Windows, Mac and Linux.
+You can still use 2.0 on 5.7 or 5.8, and 1.x on 5.9. The source for both 1.x and 2.0 compile on 5.7, 5.8 and 5.9 in a
+C++ project - just change the engine version in the `.uplugin`.
+
+You can either compile it yourself from the Fab distributed source, or verified buyers can get a prebuilt version
+on [Discord](https://discord.gg/hcJVQKCzNQ). They all support Windows, Mac and Linux.
 
 ## Documentation
 
@@ -53,9 +60,13 @@ Both versions compile from source on 5.7, 5.8 and 5.9, in a C++ project. They su
 - [**Octree Visualization**](octree-visualization.md): Drawing the octree, in the editor and in game
 - [**Troubleshooting**](troubleshooting.md): If you're stuck, try here
 - [**Limitations**](limitations.md): What it doesn't do, and the workarounds
+
 <!-- - [**Showcase**](showcase.md): Screenshots and a downloadable demo scene -->
+
 - [**License & Credits**](license.md): Licensed under the standard Unreal Engine EULA
 
 ## Support
 
-If you need more help, ask on the [Discord](https://discord.gg/hcJVQKCzNQ) or open an issue on [GitHub](https://github.com/BlenderSleuth/FlyingNavSystemSupport/issues). See [Reporting a bug](troubleshooting.md#reporting-a-bug) for what to include.
+If you need more help, ask on the [Discord](https://discord.gg/hcJVQKCzNQ) or open an issue
+on [GitHub](https://github.com/BlenderSleuth/FlyingNavSystemSupport/issues).
+See [Reporting a bug](troubleshooting.md#reporting-a-bug) for what to include.
