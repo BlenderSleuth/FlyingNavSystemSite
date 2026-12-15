@@ -6,8 +6,7 @@ A plugin for Unreal Engine to enable complex flying AI behavior.
 
     This is the documentation for 2.0. Using 1.x? See the [1.x documentation](https://blendersleuth.github.io/FlyingNavSystemSite/v1/). Upgrading a project? See [Upgrading from 1.x](upgrading.md).
 
-[Download Now](https://www.fab.com/listings/343a9376-61f1-43ec-9bd3-6fe8370df064){ .md-button .md-button--primary
-target="_blank"}
+[Download Now](https://www.fab.com/listings/343a9376-61f1-43ec-9bd3-6fe8370df064){ .md-button .md-button--primary target="_blank"}
 
 ## What it does
 
